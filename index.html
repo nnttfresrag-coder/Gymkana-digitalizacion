@@ -1,0 +1,2288 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gymkana Digitalización 1.º ESO (Asturias) — Niveles y Contraseñas</title>
+  <style>
+    /* ============================================================
+       GYMKANA DIGITALIZACIÓN — 1 archivo (HTML + CSS + JS)
+       - Sin dependencias externas (offline)
+       - Progreso y ranking: localStorage
+       - Editable por el docente: busca "CONFIG DOCENTE" y "BANCO DE NIVELES"
+       ============================================================ */
+
+    :root{
+      --bg: #0b1220;
+      --card: #121b2f;
+      --card2:#0f172a;
+      --text:#e8eefc;
+      --muted:#b6c3e6;
+      --accent:#7dd3fc;
+      --accent2:#a7f3d0;
+      --warn:#fbbf24;
+      --danger:#fb7185;
+      --ok:#34d399;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+      --focus: 0 0 0 3px rgba(125,211,252,.35);
+      --border: 1px solid rgba(255,255,255,.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      --fs: 16px;
+      --lh: 1.45;
+      --space: 16px;
+      --anim: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      :root{ --anim: 0; }
+    }
+
+    body{
+      margin:0;
+      background: radial-gradient(1200px 800px at 15% 10%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 600px at 90% 15%, rgba(167,243,208,.10), transparent 60%),
+                  radial-gradient(800px 500px at 80% 85%, rgba(251,191,36,.08), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      font-family: var(--sans);
+      font-size: var(--fs);
+      line-height: var(--lh);
+      letter-spacing: .1px;
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+
+    header{
+      display:flex;
+      gap: 16px;
+      align-items:flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand{
+      display:flex;
+      gap: 12px;
+      align-items:center;
+    }
+
+    .logo{
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(125,211,252,.95), rgba(167,243,208,.85));
+      box-shadow: var(--shadow);
+      display:grid;
+      place-items:center;
+      color:#061022;
+      font-weight: 900;
+    }
+
+    h1{
+      margin:0;
+      font-size: 1.08rem;
+      font-weight: 850;
+      letter-spacing: .4px;
+    }
+    .subtitle{
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .topbar{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      display:inline-flex;
+      gap: 8px;
+      align-items:center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: var(--border);
+      color: var(--text);
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+    .pill b{ font-variant-numeric: tabular-nums; }
+
+    nav{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 18px;
+    }
+
+    .tab{
+      appearance:none;
+      border: var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 700;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .tab:hover{ transform: translateY(-1px); }
+    .tab[aria-selected="true"]{
+      background: rgba(125,211,252,.16);
+      border-color: rgba(125,211,252,.35);
+      box-shadow: 0 0 0 1px rgba(125,211,252,.15) inset;
+    }
+    .tab:focus{ outline:none; box-shadow: var(--focus); }
+
+    .grid{
+      display:grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 900px){
+      .grid.cols-2{ grid-template-columns: 1.1fr .9fr; }
+      .grid.cols-3{ grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .card h2{
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      letter-spacing:.25px;
+    }
+    .card h3{
+      margin: 0 0 8px;
+      font-size: 1rem;
+      letter-spacing:.2px;
+    }
+    .muted{ color: var(--muted); }
+
+    .hr{
+      height:1px;
+      background: rgba(255,255,255,.08);
+      margin: 12px 0;
+    }
+
+    .btnrow{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+      margin-top: 12px;
+    }
+
+    button, input, select, textarea{
+      font: inherit;
+    }
+
+    .btn{
+      appearance:none;
+      border: var(--border);
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 800;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn:active{ transform: translateY(0px); }
+    .btn:focus{ outline:none; box-shadow: var(--focus); }
+
+    .btn.primary{
+      background: rgba(125,211,252,.18);
+      border-color: rgba(125,211,252,.35);
+    }
+    .btn.success{
+      background: rgba(52,211,153,.16);
+      border-color: rgba(52,211,153,.35);
+    }
+    .btn.danger{
+      background: rgba(251,113,133,.14);
+      border-color: rgba(251,113,133,.32);
+    }
+    .btn.ghost{
+      background: transparent;
+    }
+    .btn.small{ padding: 8px 10px; border-radius: 10px; font-weight: 750; font-size: .92rem;}
+    .btn[disabled]{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none !important;
+    }
+
+    .input{
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      box-sizing: border-box;
+    }
+    .input:focus{ outline:none; box-shadow: var(--focus); }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      font-size: .9rem;
+      white-space: nowrap;
+    }
+    .tag.ok{ border-color: rgba(52,211,153,.35); background: rgba(52,211,153,.10); }
+    .tag.warn{ border-color: rgba(251,191,36,.35); background: rgba(251,191,36,.10); }
+    .tag.danger{ border-color: rgba(251,113,133,.35); background: rgba(251,113,133,.10); }
+
+    .note{
+      padding: 12px;
+      border-radius: 14px;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+    }
+
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (min-width: 700px){
+      .kpi{ grid-template-columns: repeat(4, minmax(0,1fr)); }
+    }
+    .kpi .box{
+      border-radius: 14px;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+      padding: 10px 12px;
+    }
+    .kpi .box .label{
+      color: var(--muted);
+      font-size: .86rem;
+      margin-bottom: 3px;
+    }
+    .kpi .box .value{
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .levelList{
+      display:grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px){
+      .levelList{ grid-template-columns: 1fr 1fr; }
+    }
+
+    .levelCard{
+      padding: 14px;
+      border-radius: 18px;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+    }
+    .levelCard.locked{ opacity: .65; }
+    .levelHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .levelTitle{
+      font-weight: 900;
+      margin: 0;
+      letter-spacing:.25px;
+    }
+    .levelMeta{
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    .levelBody{ margin-top: 10px; }
+
+    .feedback{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: var(--border);
+      background: rgba(0,0,0,.14);
+    }
+    .feedback.good{
+      border-color: rgba(52,211,153,.35);
+      background: rgba(52,211,153,.10);
+      color: #dbffee;
+    }
+    .feedback.bad{
+      border-color: rgba(251,113,133,.35);
+      background: rgba(251,113,133,.10);
+      color: #ffe3e8;
+    }
+    .feedback.info{
+      border-color: rgba(125,211,252,.35);
+      background: rgba(125,211,252,.10);
+      color: #e7f7ff;
+    }
+
+    .choices{
+      display:grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .choice{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      user-select: none;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .choice:hover{ transform: translateY(-1px); background: rgba(255,255,255,.06); }
+    .choice input{ margin-top: 3px; }
+    .choice:focus-within{ box-shadow: var(--focus); }
+
+    .orderList{
+      list-style:none;
+      padding: 0;
+      margin: 10px 0 0;
+      display:grid;
+      gap: 8px;
+    }
+    .orderItem{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+    }
+    .orderItem .txt{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex: 1;
+      min-width:0;
+    }
+    .num{
+      width: 26px;
+      height: 26px;
+      border-radius: 10px;
+      display:grid;
+      place-items:center;
+      font-weight: 900;
+      background: rgba(125,211,252,.18);
+      border: 1px solid rgba(125,211,252,.35);
+      color: #eaf9ff;
+      flex: none;
+    }
+    .reorderBtns{ display:flex; gap: 6px; flex:none; }
+
+    .chipRow{
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .chip{
+      border-radius: 999px;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 800;
+      user-select:none;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip:hover{ transform: translateY(-1px); background: rgba(255,255,255,.06); }
+    .chip[aria-pressed="true"]{
+      background: rgba(167,243,208,.12);
+      border-color: rgba(167,243,208,.35);
+    }
+
+    .cols{
+      display:grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+      margin-top: 10px;
+    }
+    @media (min-width: 900px){
+      .cols{ grid-template-columns: 1fr 1fr; }
+    }
+    .colBox{
+      border-radius: 16px;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+      padding: 12px;
+    }
+    .colBox h4{ margin:0 0 8px; font-size: .95rem; letter-spacing:.2px; }
+    .colBox ul{ margin: 0; padding-left: 18px; color: var(--muted); }
+    .colBox li{ margin: 6px 0; }
+
+    .kbd{
+      font-family: var(--mono);
+      font-size: .9em;
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 2px 6px;
+      border-radius: 8px;
+      color: #eaf3ff;
+    }
+
+    .mini{
+      font-size: .92rem;
+      color: var(--muted);
+    }
+
+    .mono{
+      font-family: var(--mono);
+      font-size: .95rem;
+    }
+
+    .badgeStar{
+      display:inline-flex;
+      align-items:center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(251,191,36,.35);
+      background: rgba(251,191,36,.10);
+      color: #fff0c2;
+      font-weight: 900;
+      font-size: .9rem;
+    }
+
+    .hidden{ display:none !important; }
+
+    details{
+      border-radius: 16px;
+      border: var(--border);
+      background: rgba(255,255,255,.04);
+      padding: 12px;
+    }
+    summary{
+      cursor:pointer;
+      font-weight: 900;
+    }
+    summary:focus{ outline:none; box-shadow: var(--focus); border-radius: 12px; }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.72);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 12px;
+      border-radius: 999px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      z-index: 99;
+      max-width: min(720px, calc(100% - 26px));
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .toast .msg{ color: #eaf3ff; }
+    .toast .x{
+      margin-left: auto;
+      background: transparent;
+      border: 0;
+      color: rgba(255,255,255,.85);
+      cursor:pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* Modo lectura */
+    body.reading{
+      --fs: 18px;
+      --lh: 1.6;
+      --space: 18px;
+    }
+
+    /* Reducir animaciones */
+    body.reduceMotion *{
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="brand" aria-label="Cabecera de la gymkana">
+        <div class="logo" aria-hidden="true">DG</div>
+        <div>
+          <h1>Gymkana de Digitalización · 1.º ESO (Asturias)</h1>
+          <p class="subtitle">Niveles, contraseñas, puntos y código final verificable (offline)</p>
+        </div>
+      </div>
+
+      <div class="topbar">
+        <div class="pill" title="Puntos actuales"><span aria-hidden="true">🏅</span> Puntos: <b id="kpiPoints">0</b></div>
+        <div class="pill" title="Tiempo de sesión"><span aria-hidden="true">⏱️</span> Tiempo: <b id="kpiTime">00:00</b></div>
+        <div class="pill" title="Nivel actual"><span aria-hidden="true">🧩</span> Nivel: <b id="kpiLevel">1</b>/6</div>
+      </div>
+    </header>
+
+    <nav aria-label="Navegación por secciones">
+      <button class="tab" data-view="inicio" aria-selected="true">🏠 Inicio</button>
+      <button class="tab" data-view="niveles" aria-selected="false">🧩 Niveles</button>
+      <button class="tab" data-view="progreso" aria-selected="false">📊 Progreso</button>
+      <button class="tab" data-view="ayuda" aria-selected="false">🆘 Ayuda</button>
+      <button class="tab" data-view="ranking" aria-selected="false">🏆 Ranking</button>
+      <button class="tab" data-view="docente" aria-selected="false">🔒 Docente</button>
+    </nav>
+
+    <!-- INICIO -->
+    <section class="view" id="view-inicio">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>📜 Misión</h2>
+          <p>
+            Hoy entrenas tu <b>competencia digital</b> con una gymkana de 6 niveles.
+            En cada reto practicarás <b>razonamiento</b>, <b>algoritmos</b> y <b>seguridad digital</b>.
+          </p>
+
+          <div class="note">
+            <b>Importante (Teams):</b> Tu progreso y tu ranking se guardan <b>solo en este navegador/dispositivo</b> (localStorage).
+            Si abres el archivo en otro sitio, no verás tus datos anteriores.
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="btnrow">
+            <button class="btn primary" id="btnGoLevels">Ir a Niveles</button>
+            <button class="btn" id="btnToggleReading" aria-pressed="false">🔎 Modo lectura</button>
+            <button class="btn" id="btnToggleMotion" aria-pressed="false">🧘 Reducir animaciones</button>
+            <button class="btn danger" id="btnReset">♻️ Reiniciar</button>
+          </div>
+
+          <p class="mini" style="margin-top:10px;">
+            Consejo: intenta resolver sin pistas para conseguir el bonus ⭐.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>🎮 Puntuación</h2>
+          <div class="kpi" aria-label="Resumen de puntuación">
+            <div class="box"><div class="label">Por nivel</div><div class="value">+100</div></div>
+            <div class="box"><div class="label">⭐ Sin pistas</div><div class="value">+30</div></div>
+            <div class="box"><div class="label">Pista</div><div class="value">−10</div></div>
+            <div class="box"><div class="label">Fallo</div><div class="value">−5</div></div>
+          </div>
+
+          <div class="hr"></div>
+
+          <p class="muted">
+            Bonus final por tiempo:
+            <span class="kbd">&lt;30 min</span> +60 ·
+            <span class="kbd">&lt;40</span> +40 ·
+            <span class="kbd">&lt;50</span> +20 ·
+            si no, +0
+          </p>
+
+          <div class="note" style="margin-top:12px;">
+            Al terminar, podrás <b>copiar tu resultado</b> (incluye un <b>código</b>) para pegarlo en Teams.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NIVELES -->
+    <section class="view hidden" id="view-niveles">
+      <div class="card">
+        <h2>🧩 Niveles</h2>
+        <p class="muted">Completa el nivel actual para obtener la contraseña del siguiente. No se muestran contraseñas futuras.</p>
+        <div class="hr"></div>
+
+        <div class="levelList" id="levelsContainer" aria-label="Lista de niveles"></div>
+
+        <div class="hr"></div>
+
+        <div class="grid cols-2">
+          <div class="card" style="background:rgba(255,255,255,.03); box-shadow:none;">
+            <h3>🔓 Desbloquear nivel</h3>
+            <p class="muted">Cuando superes un nivel, escribe aquí la contraseña para activar el siguiente.</p>
+            <label class="mini" for="unlockInput">Contraseña</label>
+            <input class="input mono" id="unlockInput" autocomplete="off" placeholder="Ej.: DIGI01" />
+            <div class="btnrow">
+              <button class="btn success" id="btnUnlock">Desbloquear</button>
+              <span class="mini muted" id="unlockHint"></span>
+            </div>
+          </div>
+
+          <div class="card" style="background:rgba(255,255,255,.03); box-shadow:none;">
+            <h3>📌 Estado</h3>
+            <div class="kpi">
+              <div class="box"><div class="label">Completados</div><div class="value" id="kpiDone">0/6</div></div>
+              <div class="box"><div class="label">Pistas usadas</div><div class="value" id="kpiHintsUsed">0</div></div>
+              <div class="box"><div class="label">Fallos</div><div class="value" id="kpiFails">0</div></div>
+              <div class="box"><div class="label">⭐ Sin pistas</div><div class="value" id="kpiStars">0</div></div>
+            </div>
+            <p class="mini" style="margin-top:10px;">
+              El marcador ⭐ aparece si completas un nivel sin usar pistas.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="finalCard">
+        <h2>🏁 Final</h2>
+        <p id="finalMsg" class="muted"></p>
+
+        <div class="kpi" aria-label="Desglose final">
+          <div class="box"><div class="label">Puntos</div><div class="value" id="finalPoints">0</div></div>
+          <div class="box"><div class="label">Tiempo</div><div class="value" id="finalTime">00:00</div></div>
+          <div class="box"><div class="label">Pistas</div><div class="value" id="finalHints">0</div></div>
+          <div class="box"><div class="label">Fallos</div><div class="value" id="finalFails">0</div></div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="grid cols-2">
+          <div>
+            <h3>📋 Resultado para Teams</h3>
+            <p class="muted">Copia y pega esta línea en tu entrega. Incluye un <b>código</b> para verificar.</p>
+            <label class="mini" for="aliasInput">Alias (sin datos personales)</label>
+            <input class="input" id="aliasInput" maxlength="16" placeholder="Ej.: NeoCoder" autocomplete="off" />
+            <div class="btnrow">
+              <button class="btn primary" id="btnGenerateResult">Generar resultado</button>
+              <button class="btn" id="btnCopyResult" disabled>Copiar resultado</button>
+            </div>
+            <textarea class="input mono" id="resultLine" rows="3" readonly style="margin-top:10px;"></textarea>
+            <p class="mini muted">El ranking es local de este navegador (no se comparte).</p>
+          </div>
+
+          <div>
+            <h3>🏆 Guardar en ranking local</h3>
+            <p class="muted">Si quieres, guarda tu alias y puntos aquí (top 10 local).</p>
+            <div class="btnrow">
+              <button class="btn success" id="btnSaveRanking" disabled>Guardar en ranking</button>
+              <button class="btn danger" id="btnClearRanking">Borrar ranking local</button>
+            </div>
+            <div class="hr"></div>
+            <div id="rankingPreview" class="note" aria-label="Vista previa del ranking"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESO -->
+    <section class="view hidden" id="view-progreso">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>📊 Progreso</h2>
+          <p class="muted">Resumen de tu sesión en este dispositivo/navegador.</p>
+          <div class="kpi">
+            <div class="box"><div class="label">Nivel actual</div><div class="value" id="pLevel">1/6</div></div>
+            <div class="box"><div class="label">Puntos</div><div class="value" id="pPoints">0</div></div>
+            <div class="box"><div class="label">Tiempo</div><div class="value" id="pTime">00:00</div></div>
+            <div class="box"><div class="label">⭐ Sin pistas</div><div class="value" id="pStars">0</div></div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="cols">
+            <div class="colBox">
+              <h4>📌 Intentos y pistas</h4>
+              <ul>
+                <li><b>Fallos:</b> <span id="pFails">0</span></li>
+                <li><b>Pistas usadas:</b> <span id="pHints">0</span></li>
+                <li><b>Niveles completados:</b> <span id="pDone">0/6</span></li>
+              </ul>
+            </div>
+            <div class="colBox">
+              <h4>🧠 Competencias trabajadas</h4>
+              <ul>
+                <li>Resolución de problemas y pensamiento computacional (STEM)</li>
+                <li>Representación y clasificación de información/datos</li>
+                <li>Seguridad y bienestar digital (contraseñas seguras)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🧾 Nota orientativa por puntos (0–10)</h2>
+          <p class="muted">Escala sugerida para convertir puntos a calificación.</p>
+          <div class="note mono" id="gradeScale"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AYUDA -->
+    <section class="view hidden" id="view-ayuda">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>🆘 Ayuda rápida</h2>
+          <ul class="muted">
+            <li>Lee bien el enunciado: a veces la pista está en una palabra clave.</li>
+            <li>Si te atascas, usa <b>Pista 1</b> y luego <b>Pista 2</b> (restan puntos).</li>
+            <li>Cuando completes un nivel, verás una <b>contraseña</b> para el siguiente.</li>
+            <li>Al final, usa <b>Copiar resultado</b> y pégalo en Teams.</li>
+          </ul>
+
+          <details style="margin-top:12px;">
+            <summary>🧠 ¿Qué es “programación desconectada”?</summary>
+            <div class="hr"></div>
+            <p class="muted">
+              Son actividades para practicar <b>algoritmos</b> y <b>lógica</b> sin ordenador:
+              ordenar pasos, detectar errores, seguir reglas “si… entonces…”.
+            </p>
+          </details>
+
+          <details style="margin-top:10px;">
+            <summary>🔐 ¿Por qué hablar de contraseñas?</summary>
+            <div class="hr"></div>
+            <p class="muted">
+              Porque la seguridad digital es parte de la <b>competencia digital</b>.
+              Una buena contraseña ayuda a proteger tu identidad y tus datos.
+            </p>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>🛠️ Problemas frecuentes</h2>
+          <div class="note">
+            <p><b>No se guarda el progreso:</b> abre siempre el mismo archivo en el mismo navegador/dispositivo.</p>
+            <p><b>Copiar no funciona:</b> selecciona el texto del resultado y copia manualmente (Ctrl+C / ⌘C).</p>
+            <p><b>Se “pierde” el ranking:</b> el ranking es local. Si borras datos del navegador, se borra.</p>
+          </div>
+
+          <div class="hr"></div>
+
+          <h3>⚙️ Controles</h3>
+          <div class="chipRow">
+            <span class="chip" aria-pressed="false" id="helpReading">🔎 Modo lectura</span>
+            <span class="chip" aria-pressed="false" id="helpMotion">🧘 Reducir animaciones</span>
+            <span class="chip" aria-pressed="false" id="helpReset">♻️ Reiniciar</span>
+          </div>
+
+          <p class="mini muted" style="margin-top:10px;">
+            Si algo falla, reinicia la gymkana (pero perderás progreso).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANKING -->
+    <section class="view hidden" id="view-ranking">
+      <div class="card">
+        <h2>🏆 Ranking local (top 10)</h2>
+        <p class="muted">Se guarda solo en este navegador/dispositivo. No se comparte con la clase.</p>
+        <div class="btnrow">
+          <button class="btn danger" id="btnClearRanking2">Borrar ranking local</button>
+        </div>
+        <div class="hr"></div>
+        <div id="rankingTable" class="note mono" aria-label="Tabla de ranking"></div>
+      </div>
+    </section>
+
+    <!-- DOCENTE -->
+    <section class="view hidden" id="view-docente">
+      <div class="card" id="docLockCard">
+        <h2>🔒 Acceso Docente</h2>
+        <p class="muted">Introduce el código docente para ver soluciones y el verificador.</p>
+        <label class="mini" for="teacherCodeInput">Código docente</label>
+        <input class="input mono" id="teacherCodeInput" autocomplete="off" placeholder="Código docente" />
+        <div class="btnrow">
+          <button class="btn primary" id="btnTeacherUnlock">Entrar</button>
+          <span class="mini muted">Disuasorio (no es seguridad real).</span>
+        </div>
+        <div class="feedback hidden" id="teacherLockFeedback"></div>
+      </div>
+
+      <div class="card hidden" id="docPanel">
+        <h2>👩‍🏫 Panel Docente</h2>
+        <p class="muted">
+          Aquí están las contraseñas, soluciones y el verificador del código final.
+          La <b>SAL</b> docente está en el código (y visible aquí para mantenimiento).
+        </p>
+
+        <div class="hr"></div>
+
+        <div class="grid cols-2">
+          <div class="card" style="background:rgba(255,255,255,.03); box-shadow:none;">
+            <h3>🗝️ Contraseñas por nivel</h3>
+            <div class="note mono" id="teacherPasswords"></div>
+          </div>
+
+          <div class="card" style="background:rgba(255,255,255,.03); box-shadow:none;">
+            <h3>✅ Soluciones</h3>
+            <div class="note" id="teacherSolutions"></div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="grid cols-2">
+          <div class="card" style="background:rgba(255,255,255,.03); box-shadow:none;">
+            <h3>🧾 Verificador docente</h3>
+            <p class="muted">Pega la línea de Teams y verifica si el código coincide.</p>
+            <label class="mini" for="verifyInput">Línea del alumnado</label>
+            <textarea class="input mono" id="verifyInput" rows="4" placeholder="ALIAS – 640 pts – 38:12 – Niveles 6/6 – Pistas 1 – Fallos 3 – COD: XXXXXXXX"></textarea>
+            <div class="btnrow">
+              <button class="btn success" id="btnVerify">Verificar</button>
+              <button class="btn" id="btnCopyParsed" disabled>Copiar campos</button>
+            </div>
+            <div class="feedback hidden" id="verifyFeedback"></div>
+            <div class="note mono hidden" id="verifyParsed" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card" style="background:rgba(255,255,255,.03); box-shadow:none;">
+            <h3>⚙️ CONFIG DOCENTE</h3>
+            <p class="muted">Edita aquí si quieres cambiar baremo, SAL o código docente.</p>
+            <div class="note mono" id="teacherConfig"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="msg" id="toastMsg"></span>
+      <button class="x" id="toastClose" aria-label="Cerrar aviso">×</button>
+    </div>
+  </div>
+
+  <script>
+    /***********************************************************************
+     * CONFIG DOCENTE (editar si lo necesitas)
+     ***********************************************************************/
+    const CONFIG = {
+      // Código para abrir el panel Docente (disuasorio)
+      teacherCode: "DOCENTE2026",
+
+      // SAL (secreta) para el hash/verificación.
+      // Cambiarla invalida códigos anteriores.
+      teacherSalt: "ASTUR-DIGI-SAL-9f3c1a",
+
+      // Baremo de puntos (gamificación)
+      scoring: {
+        perLevel: 100,
+        starNoHints: 30,
+        hintPenalty: 10,
+        failPenalty: 5,
+        timeBonus: [
+          { underSeconds: 30*60, bonus: 60 },
+          { underSeconds: 40*60, bonus: 40 },
+          { underSeconds: 50*60, bonus: 20 },
+        ]
+      },
+
+      // Escala 0-10 (orientativa) que se muestra en Progreso
+      gradeScale: [
+        { min: 720, grade: "10,0" },
+        { min: 660, grade: "9,0" },
+        { min: 600, grade: "8,0" },
+        { min: 540, grade: "7,0" },
+        { min: 480, grade: "6,0" },
+        { min: 420, grade: "5,0" },
+        { min: 340, grade: "4,0" },
+        { min: 260, grade: "3,0" },
+        { min: 180, grade: "2,0" },
+        { min: 100, grade: "1,0" },
+        { min:   0, grade: "0,0" },
+      ]
+    };
+
+    /***********************************************************************
+     * BANCO DE NIVELES (editar preguntas, respuestas, pistas, etc.)
+     ***********************************************************************/
+    const LEVELS = [
+      {
+        id: 1,
+        title: "Nivel 1 — El patrón oculto",
+        type: "mcq",
+        story: "Un dron del aula ha perdido su ruta. Necesita detectar un patrón para volver.",
+        task: "Elige la opción que continúa la serie: <b>2, 4, 8, 16, ?</b>",
+        choices: ["18", "24", "32", "34"],
+        correctIndex: 2,
+        hints: [
+          "Observa cómo cambia cada número respecto al anterior.",
+          "Se está duplicando: 2→4→8→16…"
+        ],
+        worked: "patrones y pensamiento lógico (resolución de problemas).",
+        nextPassword: "DIGI01"
+      },
+      {
+        id: 2,
+        title: "Nivel 2 — Algoritmo de mochila",
+        type: "order",
+        story: "Para empezar la misión, necesitas un algoritmo para preparar la mochila sin olvidar nada.",
+        task: "Ordena los pasos para preparar la mochila de clase (de primero a último).",
+        items: [
+          "Cerrar la mochila y comprobar que pesa bien.",
+          "Meter el estuche (bolis/lápiz) y la agenda.",
+          "Mirar el horario del día.",
+          "Elegir los libros/cuadernos necesarios.",
+          "Guardar la botella de agua."
+        ],
+        correctOrder: [
+          "Mirar el horario del día.",
+          "Elegir los libros/cuadernos necesarios.",
+          "Meter el estuche (bolis/lápiz) y la agenda.",
+          "Guardar la botella de agua.",
+          "Cerrar la mochila y comprobar que pesa bien."
+        ],
+        hints: [
+          "Un algoritmo suele empezar revisando la información: ¿qué toca hoy?",
+          "Primero decide qué necesitas; al final, cierra y revisa."
+        ],
+        worked: "secuencias y algoritmos (programación desconectada).",
+        nextPassword: "ASTUR2"
+      },
+      {
+        id: 3,
+        title: "Nivel 3 — Depuración express",
+        type: "mcq",
+        story: "El robot ayudante se confunde al calcular. Hay un error en su pseudocódigo.",
+        task:
+          "Pseudocódigo:<br><br><span class='mono'>x = 3<br>y = 2<br>resultado = x + y<br>mostrar(resultado)</span><br><br>" +
+          "El objetivo era mostrar <b>6</b> (multiplicar). ¿Qué corrección es la adecuada?",
+        choices: [
+          "Cambiar x = 3 por x = 4",
+          "Cambiar resultado = x + y por resultado = x * y",
+          "Cambiar y = 2 por y = 3",
+          "Quitar mostrar(resultado)"
+        ],
+        correctIndex: 1,
+        hints: [
+          "Piensa en la operación: ¿suma o multiplicación?",
+          "Si quieres 6 con 3 y 2: 3 × 2."
+        ],
+        worked: "depuración (debug) y comprensión de operaciones en un algoritmo.",
+        nextPassword: "CLAVE3"
+      },
+      {
+        id: 4,
+        title: "Nivel 4 — ¿Dato personal o no?",
+        type: "classify",
+        story: "Para abrir la siguiente puerta, debes clasificar elementos digitales con seguridad.",
+        task: "Clasifica cada elemento en su categoría: <b>Dispositivo</b>, <b>Servicio</b>, <b>Dato personal</b> o <b>Dato no personal</b>.",
+        classifyItems: [
+          { label: "Teléfono móvil", correct: "Dispositivo" },
+          { label: "Correo electrónico", correct: "Servicio" },
+          { label: "Número de DNI", correct: "Dato personal" },
+          { label: "Color favorito", correct: "Dato no personal" },
+          { label: "Tablet", correct: "Dispositivo" },
+          { label: "Nube (Drive/OneDrive)", correct: "Servicio" }
+        ],
+        categories: ["Dispositivo","Servicio","Dato personal","Dato no personal"],
+        hints: [
+          "“Dato personal” identifica o puede identificar a una persona.",
+          "“Servicio” es algo digital que usas (correo, nube), no el aparato."
+        ],
+        worked: "clasificación y representación de información; privacidad básica.",
+        nextPassword: "DATOS4"
+      },
+      {
+        id: 5,
+        title: "Nivel 5 — Contraseñas con cabeza",
+        type: "security",
+        story: "Último firewall antes del final: elige contraseñas seguras y explica por qué.",
+        task: "Selecciona las contraseñas <b>más seguras</b> (puede haber más de una).",
+        passwords: [
+          { p: "pablo2013", safe: false, why: "Usa nombre + año probable (dato personal y predecible)." },
+          { p: "123456", safe: false, why: "Demasiado corta y muy común." },
+          { p: "Tortuga!92", safe: true,  why: "Mezcla mayúsculas, minúsculas, símbolo y números; no es obvia." },
+          { p: "Asturias", safe: false, why: "Palabra de diccionario, fácil de adivinar." },
+          { p: "N0ch3#Luz", safe: true,  why: "Variedad de caracteres; parece una frase difícil de adivinar." },
+          { p: "qwerty", safe: false, why: "Patrón de teclado muy conocido." }
+        ],
+        hints: [
+          "Busca longitud y variedad: mayúsculas, minúsculas, números y símbolos.",
+          "Evita datos personales y palabras comunes."
+        ],
+        worked: "seguridad y bienestar digital: criterios de contraseñas seguras.",
+        nextPassword: "SAFE5"
+      },
+      {
+        id: 6,
+        title: "Nivel 6 — Árbol de decisiones",
+        type: "decision",
+        story: "La salida final se abre con decisiones tipo “si… entonces…”. Elige bien la ruta.",
+        task:
+          "Reglas:<br>" +
+          "1) <b>Si</b> el mensaje pide tu contraseña → <b>NO la compartas</b>.<br>" +
+          "2) <b>Si</b> el enlace es sospechoso y no lo esperabas → <b>No hagas clic</b>.<br>" +
+          "3) <b>Si</b> es un correo del centro y lo esperabas → <b>Revisa remitente</b> y sigue instrucciones.<br><br>" +
+          "Situación: recibes un correo que dice: “Hola, soy tu profe, pásame tu contraseña para comprobar algo”. ¿Qué acción eliges?",
+        choices: [
+          "Comparto la contraseña porque lo pide el profe",
+          "No comparto la contraseña y aviso al profe por Teams",
+          "Hago clic en cualquier enlace para ver si es real",
+          "Reenvío el correo a toda la clase"
+        ],
+        correctIndex: 1,
+        hints: [
+          "Nadie debería pedirte tu contraseña, ni siquiera alguien conocido.",
+          "La acción segura es no compartir y verificar por un canal oficial."
+        ],
+        worked: "toma de decisiones en seguridad digital (reglas si… entonces…).",
+        nextPassword: "FINISH"
+      }
+    ];
+
+    /***********************************************************************
+     * ESTADO + STORAGE
+     ***********************************************************************/
+    const STORAGE_KEY = "gymkana_digitalizacion_asturias_v1";
+    const RANKING_KEY = "gymkana_digitalizacion_ranking_v1";
+
+    const defaultState = () => ({
+      startedAt: Date.now(),
+      elapsedSec: 0,
+      points: 0,
+      currentLevel: 1,
+      unlockedLevel: 1,     // nivel máximo desbloqueado
+      completed: {},        // {levelId: true}
+      stars: {},            // {levelId: true} si completado sin pistas
+      hintsUsedTotal: 0,
+      failsTotal: 0,
+      levelHintsUsed: {},   // {levelId: count}
+      levelFails: {},       // {levelId: count}
+      sessionId: generateSessionId(), // añade entropía al resultado final (blindaje extra)
+      finishedAt: null,
+      finalTimeBonusApplied: false,
+      finalTimeBonus: 0
+    });
+
+    let state = loadState();
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        // Compat: si faltan campos, rellenar
+        return { ...defaultState(), ...parsed };
+      }catch(e){
+        return defaultState();
+      }
+    }
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /***********************************************************************
+     * UTILIDADES
+     ***********************************************************************/
+    const $ = (sel, el=document) => el.querySelector(sel);
+    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+    function formatTime(sec){
+      sec = Math.max(0, Math.floor(sec));
+      const m = Math.floor(sec/60);
+      const s = sec%60;
+      return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    }
+
+    function normalizeAlias(alias){
+      return (alias || "")
+        .trim()
+        .replace(/\s+/g," ")
+        .slice(0,16);
+    }
+
+    function toast(msg){
+      const t = $("#toast");
+      $("#toastMsg").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._tm);
+      toast._tm = setTimeout(()=>t.classList.remove("show"), 3200);
+    }
+
+    $("#toastClose").addEventListener("click", ()=>$("#toast").classList.remove("show"));
+
+    function generateSessionId(){
+      // id corto base36 (no secreto, pero aporta unicidad)
+      const r = Math.floor(Math.random()*1e9).toString(36).toUpperCase();
+      const t = Date.now().toString(36).toUpperCase();
+      return (t + "-" + r).slice(0, 14);
+    }
+
+    /***********************************************************************
+     * HASH (FNV-1a 32-bit) + CODE base36 recortado
+     ***********************************************************************/
+    function fnv1a32(str){
+      let h = 0x811c9dc5;
+      for(let i=0;i<str.length;i++){
+        h ^= str.charCodeAt(i);
+        // h *= 16777619 (con overflow 32-bit)
+        h = (h + ((h<<1) + (h<<4) + (h<<7) + (h<<8) + (h<<24))) >>> 0;
+      }
+      return h >>> 0;
+    }
+    function makeVerificationCode({alias, points, timeSec, hints, fails, sessionId}){
+      // String base para el hash
+      const base = [
+        "alias=", normalizeAlias(alias).toLowerCase(),
+        "|pts=", Number(points)||0,
+        "|t=", Number(timeSec)||0,
+        "|h=", Number(hints)||0,
+        "|f=", Number(fails)||0,
+        "|sid=", String(sessionId||""),
+        "|salt=", CONFIG.teacherSalt
+      ].join("");
+      const h = fnv1a32(base);
+      // base36 (mayúsculas), 8-10 caracteres (aquí 8)
+      return h.toString(36).toUpperCase().padStart(8,"0").slice(0,8);
+    }
+
+    /***********************************************************************
+     * TIEMPO DE SESIÓN
+     ***********************************************************************/
+    setInterval(()=>{
+      if(state.finishedAt) return;
+      state.elapsedSec = Math.floor((Date.now() - state.startedAt)/1000);
+      updateTopKPIs();
+      updateProgressView();
+      saveState();
+    }, 1000);
+
+    function applyFinalTimeBonusIfNeeded(){
+      if(state.finalTimeBonusApplied) return;
+      const t = state.elapsedSec;
+      let bonus = 0;
+      for(const rule of CONFIG.scoring.timeBonus){
+        if(t < rule.underSeconds){
+          bonus = rule.bonus;
+          break;
+        }
+      }
+      state.finalTimeBonusApplied = true;
+      state.finalTimeBonus = bonus;
+      state.points += bonus;
+    }
+
+    /***********************************************************************
+     * NAVEGACIÓN
+     ***********************************************************************/
+    const tabs = $$(".tab");
+    function showView(name){
+      $$(".view").forEach(v => v.classList.add("hidden"));
+      $("#view-"+name).classList.remove("hidden");
+      tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.view===name)));
+      // extras
+      if(name==="niveles") renderLevels();
+      if(name==="ranking") renderRanking();
+      if(name==="progreso") renderGradeScale();
+      if(name==="docente") renderTeacherConfig();
+    }
+    tabs.forEach(t => t.addEventListener("click", ()=>showView(t.dataset.view)));
+
+    $("#btnGoLevels").addEventListener("click", ()=>showView("niveles"));
+
+    /***********************************************************************
+     * TOGGLES UI
+     ***********************************************************************/
+    const btnReading = $("#btnToggleReading");
+    const btnMotion = $("#btnToggleMotion");
+    btnReading.addEventListener("click", ()=>{
+      document.body.classList.toggle("reading");
+      const on = document.body.classList.contains("reading");
+      btnReading.setAttribute("aria-pressed", String(on));
+      toast(on ? "Modo lectura activado" : "Modo lectura desactivado");
+    });
+    btnMotion.addEventListener("click", ()=>{
+      document.body.classList.toggle("reduceMotion");
+      const on = document.body.classList.contains("reduceMotion");
+      btnMotion.setAttribute("aria-pressed", String(on));
+      toast(on ? "Reducir animaciones activado" : "Reducir animaciones desactivado");
+    });
+
+    $("#helpReading").addEventListener("click", ()=>btnReading.click());
+    $("#helpMotion").addEventListener("click", ()=>btnMotion.click());
+    $("#helpReset").addEventListener("click", ()=>$("#btnReset").click());
+
+    /***********************************************************************
+     * RESET
+     ***********************************************************************/
+    $("#btnReset").addEventListener("click", ()=>{
+      const ok = confirm("¿Seguro que quieres reiniciar? Se borrará el progreso (no el ranking).");
+      if(!ok) return;
+      state = defaultState();
+      saveState();
+      toast("Gymkana reiniciada.");
+      renderLevels();
+      updateAll();
+    });
+
+    /***********************************************************************
+     * KPI / PROGRESO
+     ***********************************************************************/
+    function countDone(){
+      return Object.keys(state.completed).length;
+    }
+    function countStars(){
+      return Object.keys(state.stars).length;
+    }
+
+    function updateTopKPIs(){
+      $("#kpiPoints").textContent = state.points;
+      $("#kpiTime").textContent = formatTime(state.elapsedSec);
+      $("#kpiLevel").textContent = state.currentLevel;
+    }
+
+    function updateLevelKPIs(){
+      $("#kpiDone").textContent = `${countDone()}/6`;
+      $("#kpiHintsUsed").textContent = state.hintsUsedTotal;
+      $("#kpiFails").textContent = state.failsTotal;
+      $("#kpiStars").textContent = countStars();
+      $("#unlockHint").textContent = (state.unlockedLevel<6)
+        ? `Desbloqueado hasta el nivel ${state.unlockedLevel}.`
+        : "Todos los niveles desbloqueados.";
+    }
+
+    function updateProgressView(){
+      $("#pLevel").textContent = `${state.currentLevel}/6`;
+      $("#pPoints").textContent = state.points;
+      $("#pTime").textContent = formatTime(state.elapsedSec);
+      $("#pStars").textContent = countStars();
+      $("#pFails").textContent = state.failsTotal;
+      $("#pHints").textContent = state.hintsUsedTotal;
+      $("#pDone").textContent = `${countDone()}/6`;
+    }
+
+    function renderGradeScale(){
+      const lines = [];
+      // Construir tramos como en tu escala escalonada original
+      // (Mostramos los mismos tramos que en CONFIG.gradeScale)
+      // Orden: de mayor a menor
+      for(let i=0;i<CONFIG.gradeScale.length-1;i++){
+        const a = CONFIG.gradeScale[i];
+        const b = CONFIG.gradeScale[i+1];
+        const max = (i===0) ? "∞" : (a.min + 59); // solo para presentación aproximada
+        // Mejor: mostramos rangos reales usados en tu escala original:
+      }
+      // Mostramos exactamente la escala escalonada que pediste:
+      const exact = [
+        "≥720 pts → 10,0",
+        "660–719 pts → 9,0",
+        "600–659 pts → 8,0",
+        "540–599 pts → 7,0",
+        "480–539 pts → 6,0",
+        "420–479 pts → 5,0",
+        "340–419 pts → 4,0",
+        "260–339 pts → 3,0",
+        "180–259 pts → 2,0",
+        "100–179 pts → 1,0",
+        "0–99 pts → 0,0"
+      ];
+      $("#gradeScale").textContent = exact.join("\n");
+    }
+
+    function updateAll(){
+      updateTopKPIs();
+      updateLevelKPIs();
+      updateProgressView();
+      renderRankingPreview();
+      maybeShowFinal();
+      saveState();
+    }
+
+    /***********************************************************************
+     * DESBLOQUEO POR CONTRASEÑA
+     ***********************************************************************/
+    $("#btnUnlock").addEventListener("click", ()=>{
+      const input = $("#unlockInput").value.trim().toUpperCase();
+      if(!input){
+        toast("Escribe una contraseña para desbloquear.");
+        return;
+      }
+      const nextLevel = state.unlockedLevel + 1;
+      if(nextLevel > 6){
+        toast("Ya tienes todos los niveles desbloqueados.");
+        return;
+      }
+      // La contraseña válida para desbloquear nextLevel es la nextPassword del nivel anterior
+      const prev = LEVELS.find(l=>l.id === nextLevel-1);
+      const expected = (prev?.nextPassword || "").toUpperCase();
+
+      if(input === expected){
+        state.unlockedLevel = nextLevel;
+        if(state.currentLevel < nextLevel) state.currentLevel = nextLevel;
+        $("#unlockInput").value = "";
+        toast(`¡Nivel ${nextLevel} desbloqueado!`);
+        renderLevels();
+        updateAll();
+      }else{
+        toast("Contraseña incorrecta. Revisa mayúsculas/números.");
+      }
+    });
+
+    /***********************************************************************
+     * RENDER NIVELES
+     ***********************************************************************/
+    function renderLevels(){
+      const container = $("#levelsContainer");
+      container.innerHTML = "";
+
+      LEVELS.forEach(level=>{
+        const isUnlocked = level.id <= state.unlockedLevel;
+        const isDone = !!state.completed[level.id];
+        const hintsUsed = state.levelHintsUsed[level.id] || 0;
+        const gotStar = !!state.stars[level.id];
+
+        const card = document.createElement("div");
+        card.className = "levelCard" + (isUnlocked ? "" : " locked");
+        card.setAttribute("data-level", String(level.id));
+
+        const head = document.createElement("div");
+        head.className = "levelHead";
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <div class="levelTitle">${isUnlocked ? "🧩" : "🔒"} ${level.title}</div>
+          <div class="levelMeta">${level.story}</div>
+        `;
+
+        const right = document.createElement("div");
+        const tags = [];
+        if(isDone) tags.push(`<span class="tag ok">✅ Completado</span>`);
+        if(gotStar) tags.push(`<span class="badgeStar">⭐ Sin pistas</span>`);
+        if(!isUnlocked) tags.push(`<span class="tag warn">Bloqueado</span>`);
+        right.innerHTML = tags.join(" ");
+
+        head.appendChild(left);
+        head.appendChild(right);
+        card.appendChild(head);
+
+        const body = document.createElement("div");
+        body.className = "levelBody";
+        body.innerHTML = `
+          <div class="note">${level.task}</div>
+          <div class="mini muted" style="margin-top:8px;">Hoy has trabajado: <b>${level.worked}</b></div>
+        `;
+
+        const interaction = document.createElement("div");
+        interaction.style.marginTop = "10px";
+
+        // Interacciones según tipo
+        if(level.type === "mcq"){
+          interaction.appendChild(renderMCQ(level, isUnlocked, isDone));
+        }else if(level.type === "order"){
+          interaction.appendChild(renderOrder(level, isUnlocked, isDone));
+        }else if(level.type === "classify"){
+          interaction.appendChild(renderClassify(level, isUnlocked, isDone));
+        }else if(level.type === "security"){
+          interaction.appendChild(renderSecurity(level, isUnlocked, isDone));
+        }else if(level.type === "decision"){
+          interaction.appendChild(renderMCQ(level, isUnlocked, isDone)); // es mcq con historia/decisión
+        }
+
+        body.appendChild(interaction);
+
+        // Mostrar contraseña si completado
+        const passBox = document.createElement("div");
+        passBox.style.marginTop = "10px";
+        if(isDone){
+          const next = (level.id < 6)
+            ? `<div class="feedback good"><b>¡Nivel superado!</b> Contraseña para el siguiente nivel: <span class="kbd mono">${level.nextPassword}</span></div>`
+            : `<div class="feedback good"><b>¡Nivel superado!</b> Has llegado al final. Pulsa abajo para ver tu resultado.</div>`;
+          passBox.innerHTML = next;
+        }else if(isUnlocked){
+          passBox.innerHTML = `<div class="feedback info">Completa este nivel para obtener la contraseña del siguiente.</div>`;
+        }else{
+          passBox.innerHTML = `<div class="feedback info">Este nivel está bloqueado. Supera niveles anteriores y usa la contraseña.</div>`;
+        }
+
+        body.appendChild(passBox);
+        card.appendChild(body);
+
+        container.appendChild(card);
+      });
+
+      updateAll();
+    }
+
+    /***********************************************************************
+     * COMPONENTES DE NIVELES
+     ***********************************************************************/
+    function renderMCQ(level, isUnlocked, isDone){
+      const wrap = document.createElement("div");
+      const name = `mcq-${level.id}`;
+      const selKey = `sel_${level.id}`;
+
+      // restaurar selección temporal (no crítico)
+      const savedSel = state[selKey] ?? null;
+
+      const choices = document.createElement("div");
+      choices.className = "choices";
+
+      level.choices.forEach((txt, idx)=>{
+        const row = document.createElement("label");
+        row.className = "choice";
+        row.tabIndex = 0;
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = name;
+        input.value = String(idx);
+        input.disabled = !isUnlocked || isDone;
+        input.checked = savedSel === idx;
+
+        input.addEventListener("change", ()=>{
+          state[selKey] = idx;
+          saveState();
+        });
+
+        const span = document.createElement("div");
+        span.innerHTML = `<div><b>${String.fromCharCode(65+idx)}.</b> ${txt}</div>`;
+
+        row.appendChild(input);
+        row.appendChild(span);
+        choices.appendChild(row);
+      });
+
+      const fb = document.createElement("div");
+      fb.className = "feedback hidden";
+      fb.id = `fb-${level.id}`;
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "btnrow";
+
+      const btnCheck = document.createElement("button");
+      btnCheck.className = "btn success";
+      btnCheck.textContent = "Comprobar";
+      btnCheck.disabled = !isUnlocked || isDone;
+
+      const btnHint1 = document.createElement("button");
+      btnHint1.className = "btn small";
+      btnHint1.textContent = "Pista 1 (−10)";
+      btnHint1.disabled = !isUnlocked || isDone;
+
+      const btnHint2 = document.createElement("button");
+      btnHint2.className = "btn small";
+      btnHint2.textContent = "Pista 2 (−10)";
+      btnHint2.disabled = !isUnlocked || isDone;
+
+      const hintState = state.levelHintsUsed[level.id] || 0;
+      btnHint1.disabled = btnHint1.disabled || hintState >= 1;
+      btnHint2.disabled = btnHint2.disabled || hintState >= 2;
+
+      btnHint1.addEventListener("click", ()=>{
+        useHint(level.id, 1, level.hints[0], fb, btnHint1, btnHint2);
+      });
+      btnHint2.addEventListener("click", ()=>{
+        useHint(level.id, 2, level.hints[1], fb, btnHint1, btnHint2);
+      });
+
+      btnCheck.addEventListener("click", ()=>{
+        const picked = state[selKey];
+        if(picked === null || picked === undefined){
+          setFeedback(fb, "bad", "Elige una opción antes de comprobar.");
+          return;
+        }
+        if(picked === level.correctIndex){
+          completeLevel(level.id, fb);
+        }else{
+          registerFail(level.id);
+          setFeedback(fb, "bad", "No es correcto. Revisa el enunciado y prueba otra opción.");
+        }
+      });
+
+      btnRow.appendChild(btnCheck);
+      btnRow.appendChild(btnHint1);
+      btnRow.appendChild(btnHint2);
+
+      wrap.appendChild(choices);
+      wrap.appendChild(btnRow);
+      wrap.appendChild(fb);
+      return wrap;
+    }
+
+    function renderOrder(level, isUnlocked, isDone){
+      const wrap = document.createElement("div");
+      const list = document.createElement("ul");
+      list.className = "orderList";
+
+      // Estado local del orden por nivel (persistente)
+      const key = `order_${level.id}`;
+      if(!Array.isArray(state[key]) || state[key].length !== level.items.length){
+        state[key] = [...level.items]; // inicial
+        saveState();
+      }
+
+      function rerender(){
+        list.innerHTML = "";
+        state[key].forEach((txt, i)=>{
+          const li = document.createElement("li");
+          li.className = "orderItem";
+
+          const left = document.createElement("div");
+          left.className = "txt";
+          left.innerHTML = `<span class="num">${i+1}</span><span>${txt}</span>`;
+
+          const btns = document.createElement("div");
+          btns.className = "reorderBtns";
+
+          const up = document.createElement("button");
+          up.className = "btn small";
+          up.textContent = "↑";
+          up.title = "Subir";
+          up.disabled = !isUnlocked || isDone || i===0;
+
+          const down = document.createElement("button");
+          down.className = "btn small";
+          down.textContent = "↓";
+          down.title = "Bajar";
+          down.disabled = !isUnlocked || isDone || i===state[key].length-1;
+
+          up.addEventListener("click", ()=>{
+            const arr = state[key];
+            [arr[i-1], arr[i]] = [arr[i], arr[i-1]];
+            saveState(); rerender();
+          });
+          down.addEventListener("click", ()=>{
+            const arr = state[key];
+            [arr[i], arr[i+1]] = [arr[i+1], arr[i]];
+            saveState(); rerender();
+          });
+
+          btns.appendChild(up);
+          btns.appendChild(down);
+
+          li.appendChild(left);
+          li.appendChild(btns);
+          list.appendChild(li);
+        });
+      }
+      rerender();
+
+      const fb = document.createElement("div");
+      fb.className = "feedback hidden";
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "btnrow";
+
+      const btnCheck = document.createElement("button");
+      btnCheck.className = "btn success";
+      btnCheck.textContent = "Comprobar";
+      btnCheck.disabled = !isUnlocked || isDone;
+
+      const btnHint1 = document.createElement("button");
+      btnHint1.className = "btn small";
+      btnHint1.textContent = "Pista 1 (−10)";
+      btnHint1.disabled = !isUnlocked || isDone;
+
+      const btnHint2 = document.createElement("button");
+      btnHint2.className = "btn small";
+      btnHint2.textContent = "Pista 2 (−10)";
+      btnHint2.disabled = !isUnlocked || isDone;
+
+      const hintState = state.levelHintsUsed[level.id] || 0;
+      btnHint1.disabled = btnHint1.disabled || hintState >= 1;
+      btnHint2.disabled = btnHint2.disabled || hintState >= 2;
+
+      btnHint1.addEventListener("click", ()=>{
+        useHint(level.id, 1, level.hints[0], fb, btnHint1, btnHint2);
+      });
+      btnHint2.addEventListener("click", ()=>{
+        useHint(level.id, 2, level.hints[1], fb, btnHint1, btnHint2);
+      });
+
+      btnCheck.addEventListener("click", ()=>{
+        const arr = state[key];
+        const ok = arraysEqual(arr, level.correctOrder);
+        if(ok){
+          completeLevel(level.id, fb);
+        }else{
+          registerFail(level.id);
+          setFeedback(fb, "bad", "El orden no es correcto todavía. Piensa: ¿qué paso debe ir primero?");
+        }
+      });
+
+      btnRow.appendChild(btnCheck);
+      btnRow.appendChild(btnHint1);
+      btnRow.appendChild(btnHint2);
+
+      wrap.appendChild(list);
+      wrap.appendChild(btnRow);
+      wrap.appendChild(fb);
+      return wrap;
+    }
+
+    function arraysEqual(a,b){
+      if(a.length !== b.length) return false;
+      for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return false;
+      return true;
+    }
+
+    function renderClassify(level, isUnlocked, isDone){
+      const wrap = document.createElement("div");
+      const key = `classify_${level.id}`;
+      // Inicializar selección por item
+      if(!Array.isArray(state[key]) || state[key].length !== level.classifyItems.length){
+        state[key] = level.classifyItems.map(()=> "");
+        saveState();
+      }
+
+      const table = document.createElement("div");
+      table.className = "cols";
+
+      const left = document.createElement("div");
+      left.className = "colBox";
+      left.innerHTML = `<h4>🧩 Elementos</h4><div class="muted mini">Elige categoría para cada uno.</div>`;
+
+      const right = document.createElement("div");
+      right.className = "colBox";
+      right.innerHTML = `<h4>🏷️ Categorías</h4><div class="muted mini">Dispositivo · Servicio · Dato personal · Dato no personal</div>`;
+
+      const list = document.createElement("div");
+      list.style.display = "grid";
+      list.style.gap = "10px";
+      list.style.marginTop = "10px";
+
+      level.classifyItems.forEach((it, idx)=>{
+        const row = document.createElement("div");
+        row.style.display = "grid";
+        row.style.gap = "8px";
+        row.style.gridTemplateColumns = "1fr";
+
+        const label = document.createElement("div");
+        label.className = "note mono";
+        label.textContent = it.label;
+
+        const select = document.createElement("select");
+        select.className = "input";
+        select.disabled = !isUnlocked || isDone;
+        select.innerHTML = `<option value="">— Elige categoría —</option>` + level.categories.map(c=>`<option>${c}</option>`).join("");
+        select.value = state[key][idx] || "";
+
+        select.addEventListener("change", ()=>{
+          state[key][idx] = select.value;
+          saveState();
+        });
+
+        row.appendChild(label);
+        row.appendChild(select);
+        list.appendChild(row);
+      });
+
+      left.appendChild(list);
+
+      const cats = document.createElement("ul");
+      cats.innerHTML = level.categories.map(c=>`<li><b>${c}</b> — ${categoryHelp(c)}</li>`).join("");
+      right.appendChild(cats);
+
+      table.appendChild(left);
+      table.appendChild(right);
+
+      const fb = document.createElement("div");
+      fb.className = "feedback hidden";
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "btnrow";
+
+      const btnCheck = document.createElement("button");
+      btnCheck.className = "btn success";
+      btnCheck.textContent = "Comprobar";
+      btnCheck.disabled = !isUnlocked || isDone;
+
+      const btnHint1 = document.createElement("button");
+      btnHint1.className = "btn small";
+      btnHint1.textContent = "Pista 1 (−10)";
+      btnHint1.disabled = !isUnlocked || isDone;
+
+      const btnHint2 = document.createElement("button");
+      btnHint2.className = "btn small";
+      btnHint2.textContent = "Pista 2 (−10)";
+      btnHint2.disabled = !isUnlocked || isDone;
+
+      const hintState = state.levelHintsUsed[level.id] || 0;
+      btnHint1.disabled = btnHint1.disabled || hintState >= 1;
+      btnHint2.disabled = btnHint2.disabled || hintState >= 2;
+
+      btnHint1.addEventListener("click", ()=>{
+        useHint(level.id, 1, level.hints[0], fb, btnHint1, btnHint2);
+      });
+      btnHint2.addEventListener("click", ()=>{
+        useHint(level.id, 2, level.hints[1], fb, btnHint1, btnHint2);
+      });
+
+      btnCheck.addEventListener("click", ()=>{
+        const arr = state[key];
+        // Validación: todos seleccionados
+        if(arr.some(v=>!v)){
+          setFeedback(fb, "bad", "Completa todas las categorías antes de comprobar.");
+          return;
+        }
+        const ok = level.classifyItems.every((it, idx)=>arr[idx]===it.correct);
+        if(ok){
+          completeLevel(level.id, fb);
+        }else{
+          registerFail(level.id);
+          setFeedback(fb, "bad", "Alguna clasificación no es correcta. Revisa qué significa cada categoría.");
+        }
+      });
+
+      btnRow.appendChild(btnCheck);
+      btnRow.appendChild(btnHint1);
+      btnRow.appendChild(btnHint2);
+
+      wrap.appendChild(table);
+      wrap.appendChild(btnRow);
+      wrap.appendChild(fb);
+      return wrap;
+    }
+
+    function categoryHelp(c){
+      switch(c){
+        case "Dispositivo": return "Aparato físico (móvil, tablet, ordenador…).";
+        case "Servicio": return "Aplicación o plataforma (correo, nube…).";
+        case "Dato personal": return "Identifica o puede identificarte (DNI, dirección…).";
+        case "Dato no personal": return "Información general que no te identifica por sí sola.";
+        default: return "";
+      }
+    }
+
+    function renderSecurity(level, isUnlocked, isDone){
+      const wrap = document.createElement("div");
+      const key = `security_${level.id}`;
+      if(!Array.isArray(state[key]) || state[key].length !== level.passwords.length){
+        state[key] = level.passwords.map(()=>false);
+        saveState();
+      }
+
+      const chips = document.createElement("div");
+      chips.className = "chipRow";
+
+      level.passwords.forEach((obj, idx)=>{
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.type = "button";
+        chip.setAttribute("aria-pressed", String(!!state[key][idx]));
+        chip.disabled = !isUnlocked || isDone;
+        chip.textContent = obj.p;
+
+        chip.addEventListener("click", ()=>{
+          state[key][idx] = !state[key][idx];
+          chip.setAttribute("aria-pressed", String(!!state[key][idx]));
+          saveState();
+        });
+
+        chips.appendChild(chip);
+      });
+
+      const fb = document.createElement("div");
+      fb.className = "feedback hidden";
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "btnrow";
+
+      const btnCheck = document.createElement("button");
+      btnCheck.className = "btn success";
+      btnCheck.textContent = "Comprobar";
+      btnCheck.disabled = !isUnlocked || isDone;
+
+      const btnHint1 = document.createElement("button");
+      btnHint1.className = "btn small";
+      btnHint1.textContent = "Pista 1 (−10)";
+      btnHint1.disabled = !isUnlocked || isDone;
+
+      const btnHint2 = document.createElement("button");
+      btnHint2.className = "btn small";
+      btnHint2.textContent = "Pista 2 (−10)";
+      btnHint2.disabled = !isUnlocked || isDone;
+
+      const hintState = state.levelHintsUsed[level.id] || 0;
+      btnHint1.disabled = btnHint1.disabled || hintState >= 1;
+      btnHint2.disabled = btnHint2.disabled || hintState >= 2;
+
+      btnHint1.addEventListener("click", ()=>{
+        useHint(level.id, 1, level.hints[0], fb, btnHint1, btnHint2);
+      });
+      btnHint2.addEventListener("click", ()=>{
+        useHint(level.id, 2, level.hints[1], fb, btnHint1, btnHint2);
+      });
+
+      btnCheck.addEventListener("click", ()=>{
+        const picks = state[key].map(Boolean);
+        const any = picks.some(Boolean);
+        if(!any){
+          setFeedback(fb, "bad", "Selecciona al menos una contraseña antes de comprobar.");
+          return;
+        }
+        // correcto si coincide exactamente con las que tienen safe=true
+        const ok = level.passwords.every((obj, idx)=> picks[idx] === !!obj.safe );
+        if(ok){
+          // explicar por qué (feedback positivo con criterios)
+          const goodOnes = level.passwords.filter(x=>x.safe).map(x=>`<span class="kbd mono">${x.p}</span>`).join(" ");
+          setFeedback(fb, "good", `¡Correcto! Las más seguras eran: ${goodOnes}. Buen criterio: longitud, variedad y nada personal.`);
+          completeLevel(level.id, fb, /*keepExistingFeedback*/ true);
+        }else{
+          registerFail(level.id);
+          // feedback con justificación breve sin dar todo
+          const msg = "No coincide con las más seguras. Revisa: longitud, variedad (Aa1!) y evitar datos personales/palabras comunes.";
+          setFeedback(fb, "bad", msg);
+        }
+      });
+
+      btnRow.appendChild(btnCheck);
+      btnRow.appendChild(btnHint1);
+      btnRow.appendChild(btnHint2);
+
+      // Mini panel explicativo (para aprendizaje)
+      const explain = document.createElement("details");
+      explain.style.marginTop = "10px";
+      explain.innerHTML = `
+        <summary>📎 Criterios de seguridad (abre/cierra)</summary>
+        <div class="hr"></div>
+        <ul class="muted">
+          <li>Mejor si tiene <b>12+</b> caracteres (o al menos 8).</li>
+          <li>Mezcla <b>mayúsculas</b>, <b>minúsculas</b>, <b>números</b> y <b>símbolos</b>.</li>
+          <li>No uses <b>nombres</b>, <b>fechas</b> ni palabras fáciles del diccionario.</li>
+          <li>No repitas la misma contraseña en todo.</li>
+        </ul>
+      `;
+
+      wrap.appendChild(chips);
+      wrap.appendChild(btnRow);
+      wrap.appendChild(fb);
+      wrap.appendChild(explain);
+      return wrap;
+    }
+
+    function setFeedback(el, kind, html){
+      el.classList.remove("hidden","good","bad","info");
+      el.classList.add(kind);
+      el.innerHTML = html;
+      // scroll suave si está muy abajo (si animaciones activas)
+      if(!document.body.classList.contains("reduceMotion")){
+        el.scrollIntoView({behavior:"smooth", block:"nearest"});
+      }
+    }
+
+    function useHint(levelId, which, hintText, fb, btn1, btn2){
+      const used = state.levelHintsUsed[levelId] || 0;
+      if(which <= used) return;
+
+      // Aplicar penalización
+      state.levelHintsUsed[levelId] = which;
+      state.hintsUsedTotal += 1;
+      state.points = Math.max(0, state.points - CONFIG.scoring.hintPenalty);
+
+      setFeedback(fb, "info", `<b>Pista ${which}:</b> ${hintText}`);
+      btn1.disabled = (state.levelHintsUsed[levelId] >= 1);
+      btn2.disabled = (state.levelHintsUsed[levelId] >= 2);
+
+      updateAll();
+    }
+
+    function registerFail(levelId){
+      state.failsTotal += 1;
+      state.levelFails[levelId] = (state.levelFails[levelId] || 0) + 1;
+      state.points = Math.max(0, state.points - CONFIG.scoring.failPenalty);
+      updateAll();
+    }
+
+    function completeLevel(levelId, fb, keepExistingFeedback=false){
+      if(state.completed[levelId]) return;
+
+      // Puntos por nivel
+      state.points += CONFIG.scoring.perLevel;
+
+      // ⭐ si sin pistas
+      const hints = state.levelHintsUsed[levelId] || 0;
+      if(hints === 0){
+        state.stars[levelId] = true;
+        state.points += CONFIG.scoring.starNoHints;
+      }
+
+      state.completed[levelId] = true;
+
+      // Avanzar nivel actual (pero no desbloquea automáticamente, se usa contraseña)
+      if(state.currentLevel === levelId && levelId < 6){
+        state.currentLevel = levelId + 1;
+      }
+      if(levelId === 6){
+        state.finishedAt = Date.now();
+        applyFinalTimeBonusIfNeeded();
+      }
+
+      if(!keepExistingFeedback){
+        setFeedback(fb, "good", "¡Correcto! Nivel superado.");
+      }else{
+        // ya se puso feedback en security
+      }
+
+      updateAll();
+      renderLevels();
+      maybeShowFinal();
+    }
+
+    /***********************************************************************
+     * FINAL + RESULTADO COPIABLE
+     ***********************************************************************/
+    function maybeShowFinal(){
+      const done = countDone();
+      const finalCard = $("#finalCard");
+      if(done === 6){
+        finalCard.classList.remove("hidden");
+        $("#finalPoints").textContent = state.points;
+        $("#finalTime").textContent = formatTime(state.elapsedSec);
+        $("#finalHints").textContent = state.hintsUsedTotal;
+        $("#finalFails").textContent = state.failsTotal;
+
+        const bonus = state.finalTimeBonusApplied ? state.finalTimeBonus : 0;
+        $("#finalMsg").innerHTML =
+          `¡Has completado los 6 niveles! Bonus por tiempo: <b>+${bonus}</b>. ` +
+          `Ahora genera tu línea de entrega para Teams (incluye código verificable).`;
+
+        renderRankingPreview();
+      }else{
+        finalCard.classList.add("hidden");
+      }
+    }
+
+    $("#btnGenerateResult").addEventListener("click", ()=>{
+      const alias = normalizeAlias($("#aliasInput").value);
+      if(!alias){
+        toast("Escribe un alias (sin datos personales).");
+        return;
+      }
+      if(countDone() < 6){
+        toast("Completa los 6 niveles para generar el resultado final.");
+        return;
+      }
+      // Asegurar bonus final aplicado
+      applyFinalTimeBonusIfNeeded();
+
+      const code = makeVerificationCode({
+        alias,
+        points: state.points,
+        timeSec: state.elapsedSec,
+        hints: state.hintsUsedTotal,
+        fails: state.failsTotal,
+        sessionId: state.sessionId
+      });
+
+      const line =
+        `${alias} – ${state.points} pts – ${formatTime(state.elapsedSec)} – ` +
+        `Niveles ${countDone()}/6 – Pistas ${state.hintsUsedTotal} – Fallos ${state.failsTotal} – ` +
+        `SID: ${state.sessionId} – COD: ${code}`;
+
+      $("#resultLine").value = line;
+      $("#btnCopyResult").disabled = false;
+      $("#btnSaveRanking").disabled = false;
+      toast("Resultado generado. Ya puedes copiarlo.");
+      saveState();
+    });
+
+    $("#btnCopyResult").addEventListener("click", async ()=>{
+      const txt = $("#resultLine").value;
+      if(!txt){ toast("Primero genera el resultado."); return; }
+      try{
+        await navigator.clipboard.writeText(txt);
+        toast("Resultado copiado al portapapeles.");
+      }catch(e){
+        // fallback: seleccionar texto
+        $("#resultLine").focus();
+        $("#resultLine").select();
+        toast("Seleccionado. Copia manualmente (Ctrl+C / ⌘C).");
+      }
+    });
+
+    /***********************************************************************
+     * RANKING LOCAL
+     ***********************************************************************/
+    function loadRanking(){
+      try{
+        const raw = localStorage.getItem(RANKING_KEY);
+        if(!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      }catch(e){ return []; }
+    }
+    function saveRanking(arr){
+      localStorage.setItem(RANKING_KEY, JSON.stringify(arr));
+    }
+
+    function addToRanking(alias, points, timeSec){
+      const arr = loadRanking();
+      arr.push({ alias, points, timeSec, when: Date.now() });
+      // ordenar por puntos desc, luego tiempo asc
+      arr.sort((a,b)=>{
+        if(b.points !== a.points) return b.points - a.points;
+        return a.timeSec - b.timeSec;
+      });
+      const top = arr.slice(0,10);
+      saveRanking(top);
+    }
+
+    function renderRankingPreview(){
+      const box = $("#rankingPreview");
+      const arr = loadRanking();
+      if(arr.length === 0){
+        box.textContent = "Aún no hay registros en este navegador.";
+        return;
+      }
+      box.textContent = arr.map((r,i)=>`${String(i+1).padStart(2,"0")}. ${r.alias} — ${r.points} pts — ${formatTime(r.timeSec)}`).join("\n");
+    }
+
+    function renderRanking(){
+      const el = $("#rankingTable");
+      const arr = loadRanking();
+      if(arr.length === 0){
+        el.textContent = "Aún no hay registros en este navegador.";
+        return;
+      }
+      el.textContent = arr.map((r,i)=>`${String(i+1).padStart(2,"0")}. ${r.alias} — ${r.points} pts — ${formatTime(r.timeSec)} — ${new Date(r.when).toLocaleString()}`).join("\n");
+    }
+
+    $("#btnSaveRanking").addEventListener("click", ()=>{
+      const alias = normalizeAlias($("#aliasInput").value);
+      if(!alias){ toast("Escribe un alias."); return; }
+      if(countDone() < 6){ toast("Completa los 6 niveles primero."); return; }
+      addToRanking(alias, state.points, state.elapsedSec);
+      renderRankingPreview();
+      renderRanking();
+      toast("Guardado en ranking local.");
+    });
+
+    $("#btnClearRanking").addEventListener("click", ()=>{
+      const ok = confirm("¿Borrar el ranking local de este navegador?");
+      if(!ok) return;
+      localStorage.removeItem(RANKING_KEY);
+      renderRankingPreview();
+      renderRanking();
+      toast("Ranking local borrado.");
+    });
+    $("#btnClearRanking2").addEventListener("click", ()=>$("#btnClearRanking").click());
+
+    /***********************************************************************
+     * DOCENTE: desbloqueo, contraseñas, soluciones, verificador
+     ***********************************************************************/
+    $("#btnTeacherUnlock").addEventListener("click", ()=>{
+      const code = ($("#teacherCodeInput").value || "").trim();
+      const fb = $("#teacherLockFeedback");
+      if(code === CONFIG.teacherCode){
+        $("#docLockCard").classList.add("hidden");
+        $("#docPanel").classList.remove("hidden");
+        toast("Panel Docente desbloqueado.");
+        renderTeacherPanel();
+      }else{
+        setFeedback(fb, "bad", "Código docente incorrecto.");
+      }
+    });
+
+    function renderTeacherPanel(){
+      // contraseñas
+      const passLines = LEVELS.map(l=>{
+        const next = (l.id<6) ? l.nextPassword : "(final)";
+        return `Nivel ${l.id} → contraseña siguiente: ${next}`;
+      }).join("\n");
+      $("#teacherPasswords").textContent = passLines;
+
+      // soluciones (resumen)
+      const sol = LEVELS.map(l=>{
+        let s = "";
+        if(l.type==="mcq" || l.type==="decision"){
+          s = `Opción ${String.fromCharCode(65+l.correctIndex)} (${l.choices[l.correctIndex]})`;
+        }else if(l.type==="order"){
+          s = "Orden correcto: " + l.correctOrder.join(" → ");
+        }else if(l.type==="classify"){
+          s = "Clasificación correcta: " + l.classifyItems.map(x=>`${x.label} = ${x.correct}`).join(" | ");
+        }else if(l.type==="security"){
+          const goods = l.passwords.filter(x=>x.safe).map(x=>x.p).join(", ");
+          s = "Seguras: " + goods;
+        }
+        return `<div style="margin:10px 0;"><b>${l.title}:</b><br><span class="mono">${escapeHtml(s)}</span></div>`;
+      }).join("");
+      $("#teacherSolutions").innerHTML = sol;
+
+      renderTeacherConfig();
+    }
+
+    function renderTeacherConfig(){
+      $("#teacherConfig").textContent =
+`teacherCode = ${CONFIG.teacherCode}
+teacherSalt = ${CONFIG.teacherSalt}
+
+Scoring:
+  +${CONFIG.scoring.perLevel} por nivel
+  +${CONFIG.scoring.starNoHints} ⭐ sin pistas
+  -${CONFIG.scoring.hintPenalty} por pista
+  -${CONFIG.scoring.failPenalty} por fallo
+  bonus tiempo: <30 +60, <40 +40, <50 +20
+
+Nota: Cambiar teacherSalt invalida códigos anteriores.`;
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // Verificador docente
+    $("#btnVerify").addEventListener("click", ()=>{
+      const line = ($("#verifyInput").value || "").trim();
+      const fb = $("#verifyFeedback");
+      const parsedEl = $("#verifyParsed");
+      $("#btnCopyParsed").disabled = true;
+      parsedEl.classList.add("hidden");
+      if(!line){
+        setFeedback(fb, "bad", "Pega una línea de resultado.");
+        return;
+      }
+
+      const parsed = parseResultLine(line);
+      if(!parsed.ok){
+        setFeedback(fb, "bad", "No pude leer el formato. Asegúrate de pegar la línea completa (incluye SID y COD).");
+        return;
+      }
+
+      const expected = makeVerificationCode({
+        alias: parsed.alias,
+        points: parsed.points,
+        timeSec: parsed.timeSec,
+        hints: parsed.hints,
+        fails: parsed.fails,
+        sessionId: parsed.sessionId
+      });
+
+      const isValid = (parsed.code.toUpperCase() === expected.toUpperCase());
+      if(isValid){
+        setFeedback(fb, "good", `VÁLIDO ✅ — El código coincide (${expected}).`);
+      }else{
+        setFeedback(fb, "bad", `NO VÁLIDO ❌ — Esperado: ${expected} · Recibido: ${parsed.code}`);
+      }
+
+      parsedEl.classList.remove("hidden");
+      parsedEl.textContent =
+`alias: ${parsed.alias}
+puntos: ${parsed.points}
+tiempo: ${formatTime(parsed.timeSec)} (${parsed.timeSec} s)
+pistas: ${parsed.hints}
+fallos: ${parsed.fails}
+sessionId: ${parsed.sessionId}
+codigoRecibido: ${parsed.code}
+codigoEsperado: ${expected}
+valido: ${isValid}`;
+
+      $("#btnCopyParsed").disabled = false;
+      $("#btnCopyParsed").onclick = async ()=>{
+        try{
+          await navigator.clipboard.writeText(parsedEl.textContent);
+          toast("Campos copiados.");
+        }catch(e){
+          toast("No pude copiar. Selecciona y copia manualmente.");
+        }
+      };
+    });
+
+    function parseResultLine(line){
+      // Formato generado:
+      // ALIAS – 640 pts – 38:12 – Niveles 6/6 – Pistas 1 – Fallos 3 – SID: XXXXX – COD: XXXXXXXX
+      // Separamos por "–" (en-dash) o "-" si el usuario lo cambia.
+      const parts = line.split("–").map(s=>s.trim());
+      if(parts.length < 7){
+        // fallback con "-"
+        const parts2 = line.split("-").map(s=>s.trim());
+        if(parts2.length < 7) return { ok:false };
+        return parseParts(parts2);
+      }
+      return parseParts(parts);
+
+      function parseParts(p){
+        // alias en p[0]
+        const alias = normalizeAlias(p[0]);
+        // puntos en p[1] "640 pts"
+        const ptsMatch = (p[1]||"").match(/(\d+)\s*pts/i);
+        // tiempo en p[2] "38:12"
+        const timeMatch = (p[2]||"").match(/(\d{1,3}):(\d{2})/);
+        // pistas en p[4] "Pistas 1"
+        const hintsMatch = (p[4]||"").match(/pistas?\s+(\d+)/i);
+        // fallos en p[5] "Fallos 3"
+        const failsMatch = (p[5]||"").match(/fallos?\s+(\d+)/i);
+        // SID en p[6] "SID: XXXXX"
+        const sidMatch = (p[6]||"").match(/sid:\s*([A-Z0-9\-]+)/i);
+        // COD en p[7] si existe o en el resto
+        const rest = p.slice(7).join(" – ");
+        const codMatch = (p[7]||rest||"").match(/cod:\s*([A-Z0-9]+)/i);
+
+        if(!alias || !ptsMatch || !timeMatch || !hintsMatch || !failsMatch || !sidMatch || !codMatch){
+          return { ok:false };
+        }
+        const points = parseInt(ptsMatch[1],10);
+        const m = parseInt(timeMatch[1],10);
+        const s = parseInt(timeMatch[2],10);
+        const timeSec = m*60 + s;
+        const hints = parseInt(hintsMatch[1],10);
+        const fails = parseInt(failsMatch[1],10);
+        const sessionId = sidMatch[1].toUpperCase();
+        const code = codMatch[1].toUpperCase();
+
+        return { ok:true, alias, points, timeSec, hints, fails, sessionId, code };
+      }
+    }
+
+    /***********************************************************************
+     * INIT
+     ***********************************************************************/
+    function init(){
+      updateTopKPIs();
+      updateLevelKPIs();
+      updateProgressView();
+      renderGradeScale();
+      renderLevels();
+      renderRankingPreview();
+      maybeShowFinal();
+      // Ayuda: si alumno llega con niveles ya hechos, mantener coherencia
+      if(state.unlockedLevel < 1) state.unlockedLevel = 1;
+      state.currentLevel = clamp(state.currentLevel, 1, 6);
+      saveState();
+    }
+    init();
+  </script>
+</body>
+</html>
